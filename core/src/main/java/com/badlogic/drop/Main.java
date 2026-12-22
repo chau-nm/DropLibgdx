@@ -48,6 +48,8 @@ public class Main implements ApplicationListener {
 
         touchPos = new Vector2();
         dropSprites = new Array<>();
+
+        createDroplet();
     }
 
     @Override
