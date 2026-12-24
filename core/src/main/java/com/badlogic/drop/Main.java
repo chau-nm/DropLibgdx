@@ -7,6 +7,7 @@ import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.MathUtils;
@@ -15,6 +16,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class Main implements ApplicationListener {
@@ -24,8 +26,10 @@ public class Main implements ApplicationListener {
     Sound dropSound;
     Music music;
 
+    BitmapFont font;
     SpriteBatch spriteBatch;
     FitViewport viewport;
+    ScreenViewport uiViewport;
 
     Sprite bucketSprite;
 
@@ -38,6 +42,8 @@ public class Main implements ApplicationListener {
     Rectangle bucketRectangle;
     Rectangle dropRectangle;
 
+    long score;
+
     @Override
     public void create() {
         backgroundTexture = new Texture("background.png");
@@ -47,8 +53,12 @@ public class Main implements ApplicationListener {
         dropSound = Gdx.audio.newSound(Gdx.files.internal("drop.mp3"));
         music = Gdx.audio.newMusic(Gdx.files.internal("music.mp3"));
 
+        font = new BitmapFont();
+        font.setColor(Color.WHITE);
+
         spriteBatch = new SpriteBatch();
         viewport = new FitViewport(8, 5);
+        uiViewport = new ScreenViewport();
         bucketSprite = new Sprite(bucketTexture);
         bucketSprite.setSize(1, 1);
 
@@ -58,6 +68,8 @@ public class Main implements ApplicationListener {
         bucketRectangle = new Rectangle();
         dropRectangle = new Rectangle();
 
+        score = 0;
+
         music.setLooping(true);
         music.setVolume(.5f);
         music.play();
@@ -66,6 +78,7 @@ public class Main implements ApplicationListener {
     @Override
     public void resize(int width, int height) {
         viewport.update(width, height, true);
+        uiViewport.update(width, height, true);
     }
 
     @Override
@@ -111,8 +124,10 @@ public class Main implements ApplicationListener {
             dropSprite.translateY(-2f * delta);
             dropRectangle.set(dropSprite.getX(), dropSprite.getY(), dropWidth, dropHeight);
 
-            if (dropSprite.getY() < -dropHeight) dropSprites.removeIndex(i);
-            else if (bucketRectangle.overlaps(dropRectangle)) {
+            if (dropSprite.getY() < -dropHeight) {
+                dropSprites.removeIndex(i);
+            } else if (bucketRectangle.overlaps(dropRectangle)) {
+                score++;
                 dropSound.play();
                 dropSprites.removeIndex(i);
             }
@@ -137,10 +152,16 @@ public class Main implements ApplicationListener {
         spriteBatch.draw(backgroundTexture, 0, 0, worldWidth, worldHeight);
         bucketSprite.draw(spriteBatch);
 
-        for (Sprite dropSprites: dropSprites) {
-            dropSprites.draw(spriteBatch);
+        for (Sprite dropSprite: dropSprites) {
+            dropSprite.draw(spriteBatch);
         }
 
+        spriteBatch.end();
+
+        uiViewport.apply();
+        spriteBatch.setProjectionMatrix(uiViewport.getCamera().combined);
+        spriteBatch.begin();
+        font.draw(spriteBatch, "Score: " + score, 20, uiViewport.getWorldHeight() - 20);
         spriteBatch.end();
     }
 
@@ -169,6 +190,12 @@ public class Main implements ApplicationListener {
 
     @Override
     public void dispose() {
-        // Destroy application's resources here.
+        backgroundTexture.dispose();
+        bucketTexture.dispose();
+        dropTexture.dispose();
+        dropSound.dispose();
+        music.dispose();
+        font.dispose();
+        spriteBatch.dispose();
     }
 }
