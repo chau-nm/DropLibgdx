@@ -1,8 +1,8 @@
 package com.badlogic.drop;
 
-import com.badlogic.gdx.ApplicationListener;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
@@ -18,8 +18,9 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 
-/** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
-public class Main implements ApplicationListener {
+public class GameScreen implements Screen {
+    final Drop game;
+
     Texture backgroundTexture;
     Texture bucketTexture;
     Texture dropTexture;
@@ -44,8 +45,9 @@ public class Main implements ApplicationListener {
 
     long score;
 
-    @Override
-    public void create() {
+    public GameScreen(Drop game) {
+        this.game = game;
+
         backgroundTexture = new Texture("background.png");
         bucketTexture = new Texture("bucket.png");
         dropTexture = new Texture("drop.png");
@@ -72,17 +74,15 @@ public class Main implements ApplicationListener {
 
         music.setLooping(true);
         music.setVolume(.5f);
+    }
+
+    @Override
+    public void show() {
         music.play();
     }
 
     @Override
-    public void resize(int width, int height) {
-        viewport.update(width, height, true);
-        uiViewport.update(width, height, true);
-    }
-
-    @Override
-    public void render() {
+    public void render(float delta) {
         input();
         logic();
         draw();
@@ -179,13 +179,24 @@ public class Main implements ApplicationListener {
     }
 
     @Override
+    public void resize(int width, int height) {
+        viewport.update(width, height, true);
+        uiViewport.update(width, height, true);
+    }
+
+    @Override
     public void pause() {
-        // Invoked when your application is paused.
+
     }
 
     @Override
     public void resume() {
-        // Invoked when your application is resumed after pause.
+
+    }
+
+    @Override
+    public void hide() {
+
     }
 
     @Override
